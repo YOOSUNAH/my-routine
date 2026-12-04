@@ -100,6 +100,11 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
 a.btn{text-decoration:none}
 .btn[hidden]{display:none}
 .note{font-size:14px;color:var(--mute);margin:6px 0}
+.note.err{color:var(--warn)}
+.how{font-size:14px;margin:6px 0 4px}
+.how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.how ol{margin:0 0 6px;padding-left:22px;color:var(--mute)}
+.how li{margin:4px 0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
@@ -163,6 +168,12 @@ a.btn{text-decoration:none}
     <section>
       <h3>구글 시트</h3>
       <p class="note">버튼을 누르면 새 탭이 열리면서 기록이 구글 시트에 달마다 탭 하나씩, 주차 × 요일 O/X 표로 저장돼요. 시트에 Apps Script를 한 번 넣어 두어야 해요.</p>
+      <details class="how" id="gshow"><summary>웹 앱 주소 만드는 법</summary><ol>
+        <li>기록할 구글 시트에서 [확장 프로그램 → Apps Script]를 열어요.</li>
+        <li><code>Code.gs</code> 내용을 지우고, 앱과 함께 받은 <code>apps-script/Code.gs</code> 내용을 통째로 붙여넣은 뒤 저장해요.</li>
+        <li>[배포 → 새 배포]에서 유형을 [웹 앱]으로 고르고, 실행은 "나", 액세스는 "모든 사용자"로 맞춰 배포해요. 권한 승인 창이 뜨면 허용해요.</li>
+        <li>나온 웹 앱 URL(<code>…/exec</code>로 끝나요)을 아래 칸에 넣어요. 시트 주소(docs.google.com)는 넣을 수 없어요.</li>
+      </ol></details>
       <label for="gsurl">Apps Script 웹 앱 주소</label>
       <input type="text" id="gsurl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
       <div class="row"><button class="btn" data-act="gsSave">주소 저장</button><a class="btn pri" id="gslink" href="#" target="_blank" rel="noopener" data-act="gsSend" hidden>구글 시트로 보내기</a></div>
@@ -331,6 +342,14 @@ function sheetLink(){
   }
   return {url,n,total:months.length};
 }
+function gsMsg(m,err){const p=$('gsmsg');p.textContent=m;p.classList.toggle('err',!!err)}
+// 잘못 넣은 주소가 무엇인지 보고, 다음에 할 일을 알려줘요.
+function urlHint(v){
+  if(/docs\.google\.com\/spreadsheets/.test(v))return '이건 구글 시트 주소예요. 시트에 Apps Script를 넣고 웹 앱으로 배포하면 나오는 "…/exec" 주소가 필요해요. 위의 "웹 앱 주소 만드는 법"을 따라 해 주세요.';
+  if(/script\.google\.com\/.*\/dev(\?|$)/.test(v))return '이건 테스트 배포 주소(/dev)예요. [배포 → 새 배포 → 웹 앱]으로 배포하면 나오는 "…/exec" 주소를 넣어 주세요.';
+  if(/script\.google\.com/.test(v))return '이건 Apps Script 편집기 주소예요. 편집기에서 [배포 → 새 배포 → 웹 앱]으로 배포하면 나오는 "…/exec" 주소를 넣어 주세요.';
+  return '"https://script.google.com/macros/s/…/exec" 모양의 웹 앱 주소를 넣어 주세요. 만드는 법은 위에 있어요.';
+}
 function renderPick(){
   $('ipick').innerHTML=Object.entries(ICONS).map(([k,v])=>'<button type="button" class="'+(F.icon===k?'on':'')+'" style="--c:'+F.color+'" data-act="pi" data-v="'+k+'" aria-pressed="'+(F.icon===k)+'" aria-label="'+v.n+'">'+icon(k)+'</button>').join('');
   $('cpick').innerHTML=COLORS.map(c=>'<button type="button" style="--c:'+c+'" data-act="pc" data-v="'+c+'" aria-pressed="'+(F.color===c)+'" aria-label="색 '+c+'"></button>').join('');
@@ -339,7 +358,7 @@ function resetForm(){
   F.edit=null;F.icon='circle';F.color=COLORS[S.routines.length%COLORS.length];
   $('rname').value='';$('ftitle').textContent='새 루틴 추가';$('fsave').textContent='추가';$('fcancel').hidden=true;$('fmsg').textContent='';
 }
-function openSheet(){resetForm();pendDel=null;$('gsurl').value=S.sheetUrl||'';$('gsmsg').textContent='';$('sheet').hidden=false;document.body.classList.add('lock');renderSheet()}
+function openSheet(){resetForm();pendDel=null;$('gsurl').value=S.sheetUrl||'';gsMsg('');$('gshow').open=false;$('sheet').hidden=false;document.body.classList.add('lock');renderSheet()}
 function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('lock');pendImp=null;$('bkmsg').textContent=''}
 function bk(m){$('bkmsg').textContent=m}
 function markBackup(){S.lastBackupAt=Date.now();save();renderSheet();render()}
@@ -391,9 +410,9 @@ document.addEventListener('click',e=>{
   else if(a==='importText')parseImport($('bktext').value);
   else if(a==='gsSave'){
     const v=$('gsurl').value.trim();
-    if(!v){S.sheetUrl='';save();renderSheet();$('gsmsg').textContent='주소를 지웠어요.'}
-    else if(!GS.test(v))$('gsmsg').textContent='"https://script.google.com/macros/s/…/exec" 모양의 웹 앱 주소를 넣어 주세요.';
-    else{S.sheetUrl=v;save();renderSheet();$('gsmsg').textContent='저장했어요. 이제 "구글 시트로 보내기"를 누르면 돼요.'}
+    if(!v){S.sheetUrl='';save();renderSheet();gsMsg('주소를 지웠어요.')}
+    else if(!GS.test(v)){gsMsg(urlHint(v),true);$('gshow').open=true}
+    else{S.sheetUrl=v;save();renderSheet();gsMsg('저장했어요. 이제 "구글 시트로 보내기"를 누르면 돼요.')}
   }
   else if(a==='gsSend'){
     if(!S.sheetUrl){e.preventDefault();return}
@@ -402,7 +421,7 @@ document.addEventListener('click',e=>{
     S.lastSheetAt=S.lastBackupAt=Date.now();save();render();
     $('gsinfo').textContent='마지막으로 보낸 날: '+fmtDate(S.lastSheetAt);
     $('bkinfo').textContent='마지막 백업: '+fmtDate(S.lastBackupAt);
-    $('gsmsg').textContent='새 탭에 "시트에 저장했어요"가 보이면 끝이에요.'+(L.n<L.total?' (주소 길이 때문에 최근 '+L.n+'개월만 보냈어요.)':'');
+    gsMsg('새 탭에 "시트에 저장했어요"가 보이면 끝이에요.'+(L.n<L.total?' (주소 길이 때문에 최근 '+L.n+'개월만 보냈어요.)':''));
   }
   else if(a==='impYes'&&pendImp){if(!pendImp.sheetUrl&&S.sheetUrl)pendImp.sheetUrl=S.sheetUrl;S=pendImp;pendImp=null;save();resetForm();render();renderSheet();bk('불러왔어요.')}
   else if(a==='impNo'){pendImp=null;renderSheet()}
