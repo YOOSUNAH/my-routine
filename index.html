@@ -30,7 +30,7 @@ h1{font:700 40px/1.05 Gaegu,"Gowun Dodum",sans-serif;margin:0;letter-spacing:-.0
 .date{margin:6px 0 0;font-size:17px}
 .date b{font:700 22px Gaegu,sans-serif}
 .gear{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--bandink);background:transparent;display:grid;place-items:center}
-.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nudge{margin-top:10px;display:inline-flex;gap:6px;align-items:center;border:0;background:var(--tile);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
 .nudge.err{color:var(--warn)}
 .today{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
@@ -110,7 +110,7 @@ textarea{resize:vertical;font-size:13px;font-family:ui-monospace,monospace}
         <h1>오늘의 습관</h1>
         <p class="date" id="date"></p>
       </div>
-      <button class="gear" data-act="open" aria-label="설정 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+      <button class="gear" data-act="open" aria-label="설정 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div id="nudge"></div>
     <div id="today" class="today"></div>
