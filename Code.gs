@@ -460,11 +460,10 @@ h1{font:700 40px/1.05 Gaegu,"Gowun Dodum",sans-serif;margin:0;letter-spacing:-.0
 .tbtn{margin-top:14px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bandink);background:transparent;color:var(--bandink);font-size:15px}
 .tbtn .ar{display:inline-block;font-size:12px;transition:transform .2s}
 .tbtn[aria-expanded=true] .ar{transform:rotate(180deg)}
-.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:16px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px 9px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);text-align:center;min-height:92px;transition:background .2s}
-.tile .ic{width:42px;height:42px}
-.tile .nm{font-size:14px;line-height:1.3;word-break:keep-all}
-.tile.on{background:#dcdcd6;color:#1b1c1a;--line:#1b1c1a}.tile.on .ic .s{fill:none}
+.today{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tile{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font-size:14px;white-space:nowrap;transition:box-shadow .2s}
+.tile .ic{flex:none;width:20px;height:20px}
+.tile.on{box-shadow:inset 0 -4px 0 var(--c)}
 .ld{opacity:.35}
 .ic{display:block;overflow:visible}
 .ic .s{fill:transparent;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s}
