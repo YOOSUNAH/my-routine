@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My routine 미리보기 (가짜 시트)</title>
+<!--
+  Code.gs를 브라우저에서 가짜 구글 시트(fake-sheets.js)로 돌려 보는 개발용 페이지.
+  이 폴더의 상위(my-routine)를 로컬 서버로 띄우고 /tests/preview.html을 연다.
+  예: python3 -m http.server 8765  →  http://localhost:8765/tests/preview.html
+  왼쪽은 앱 화면(폰 폭), 오른쪽은 가짜 시트의 탭 내용이다. 서버 응답은 0.3초 늦게 온다.
+-->
+<style>
+  body{margin:0;font:14px system-ui,sans-serif;display:flex;gap:16px;padding:12px;background:#eee;align-items:flex-start;flex-wrap:wrap}
+  iframe{width:375px;height:780px;border:1px solid #999;background:#fff}
+  pre{margin:0;background:#fff;border:1px solid #ccc;padding:8px;font-size:12px;max-width:520px;overflow:auto}
+  #tabs{display:flex;flex-direction:column;gap:8px}
+  h4{margin:4px 0}
+</style>
+</head>
+<body>
+<iframe id="app" title="앱"></iframe>
+<div id="tabs"></div>
+<script src="fake-sheets.js"></script>
+<script>
+{
+  const FNS = ['getState', 'setCheck', 'saveRoutine', 'deleteRoutine', 'moveRoutine'];
+  window.DELAY = 300;
+  window.FAIL_NEXT = false; // true로 두면 다음 서버 호출 하나가 실패한다
+  fetch('../Code.gs').then(r => r.text()).then(src => {
+    const env = FakeGAS.makeEnv({ bound: true });
+    const names = Object.keys(env.services);
+    const api = new Function(...names, src + '\nreturn {' + FNS.concat('getHtmlContent').join(',') + '};')(...names.map(n => env.services[n]));
+    window.api = api;
+    window.env = env;
+    window.showTabs = () => {
+      document.getElementById('tabs').innerHTML = env.active.sheets
+        .filter(s => s.getLastRow())
+        .map(s => '<div><h4>' + s.name + '</h4><pre>' + s.dump().replace(/</g, '&lt;') + '</pre></div>').join('');
+    };
+    // 앱 안의 google.script.run 흉내: 0.3초 뒤에 api를 부르고, 결과를 JSON으로 복사해 돌려준다.
+    window.runServer = (fn, args, ok, bad) => setTimeout(() => {
+      try {
+        if (window.FAIL_NEXT) { window.FAIL_NEXT = false; throw new Error('테스트용 실패'); }
+        const value = api[fn](...JSON.parse(JSON.stringify(args)));
+        showTabs();
+        if (ok) ok(value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+      } catch (err) {
+        if (bad) bad({ message: err.message });
+      }
+    }, window.DELAY);
+    const shim = '<script>(function(){function make(ok,bad){var r={withSuccessHandler:function(h){return make(h,bad)},withFailureHandler:function(h){return make(ok,h)}};' +
+      JSON.stringify(FNS) + '.forEach(function(n){r[n]=function(){parent.runServer(n,Array.prototype.slice.call(arguments),ok,bad)}});return r}' +
+      'window.google={script:{run:make(null,null)}}})()<\/script>';
+    document.getElementById('app').srcdoc = api.getHtmlContent().replace('<head>', '<head>' + shim);
+    showTabs();
+  });
+}
+</script>
+</body>
+</html>
