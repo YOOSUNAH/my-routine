@@ -460,11 +460,14 @@ h1{font:700 40px/1.05 Gaegu,"Gowun Dodum",sans-serif;margin:0;letter-spacing:-.0
 .nudge{margin:10px 0 0;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--tile);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
 .nudge.err{color:var(--warn);border-radius:14px}
 .nudge .sm{height:32px;color:var(--ink)}
+.tbtn{margin-top:14px;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bandink);background:transparent;color:var(--bandink);font-size:15px}
+.tbtn .ar{display:inline-block;font-size:12px;transition:transform .2s}
+.tbtn[aria-expanded=true] .ar{transform:rotate(180deg)}
 .today{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:16px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px 9px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);text-align:center;min-height:92px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px 9px;border-radius:14px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);text-align:center;min-height:92px;transition:background .2s}
 .tile .ic{width:42px;height:42px}
 .tile .nm{font-size:14px;line-height:1.3;word-break:keep-all}
-.tile.on{box-shadow:inset 0 -5px 0 var(--c)}
+.tile.on{background:#dcdcd6;color:#1b1c1a;--line:#1b1c1a}.tile.on .ic .s{fill:none}
 .ld{opacity:.35}
 .ic{display:block;overflow:visible}
 .ic .s{fill:transparent;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s}
@@ -479,24 +482,22 @@ h1{font:700 40px/1.05 Gaegu,"Gowun Dodum",sans-serif;margin:0;letter-spacing:-.0
 .mnav h2{font:700 32px/1.05 Gaegu,sans-serif;margin:0 6px;white-space:nowrap}
 .nb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:var(--card);font-size:22px;line-height:1}
 .chip{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--card);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:16px 14px 10px}
-.ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
-.ch h3{margin:0;font:700 23px/1.2 Gaegu,sans-serif}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:12px 12px 8px}
+.ch{margin-bottom:4px}
+.ch h3{margin:0;font:700 20px/1.2 Gaegu,sans-serif}
 .hl{background:linear-gradient(transparent 52%,color-mix(in srgb,var(--c) 75%,transparent) 52%);padding:0 3px}
-.cnt{white-space:nowrap;font:700 22px Gaegu,sans-serif}
-.cnt small{font:13px "Gowun Dodum",sans-serif;color:var(--mute)}
-.gr{display:grid;grid-template-columns:22px repeat(7,minmax(0,1fr));align-items:center;border-top:1px solid var(--rule)}
-.gr.hd{border-top:0;font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
-.wk{font:700 17px Gaegu,sans-serif;color:var(--mute)}
-.cell{display:grid;place-items:center;aspect-ratio:1;max-height:48px;width:100%;border:0;background:none;padding:5px;border-radius:10px}
-.cell .ic{width:100%;max-width:30px;height:auto;aspect-ratio:1}
+.gr{display:grid;grid-template-columns:18px repeat(7,minmax(0,1fr));align-items:center;border-top:1px solid var(--rule)}
+.gr.hd{border-top:0;font-size:12px;color:var(--mute);text-align:center;padding-bottom:2px}
+.wk{font:700 15px Gaegu,sans-serif;color:var(--mute)}
+.cell{display:grid;place-items:center;aspect-ratio:1;max-height:36px;width:100%;border:0;background:none;padding:4px;border-radius:8px}
+.cell .ic{width:100%;max-width:22px;height:auto;aspect-ratio:1}
 .cell.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
 .cell.now{outline:2px solid var(--ink);outline-offset:-3px}
 .cell:disabled{opacity:.28;cursor:default}
 button:focus-visible,input:focus-visible,.btn:focus-within,a.btn:focus-visible{outline:2.5px solid #2f6fdb;outline-offset:2px}
 .sheet{position:fixed;inset:0;background:rgba(10,10,8,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.sheet[hidden]{display:none}
+.sheet[hidden],.today[hidden],.tbtn[hidden]{display:none}
 .panel{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
 @media (min-width:640px){.sheet{align-items:center}.panel{border-radius:22px}}
 .phead{display:flex;justify-content:space-between;align-items:center}
@@ -541,7 +542,8 @@ input[type=text]{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;
       <button class="gear" data-act="open" aria-label="설정 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div id="nudge"></div>
-    <div id="today" class="today"></div>
+    <button class="tbtn" id="tbtn" data-act="tt" aria-expanded="false" aria-controls="today">오늘 체크 <span class="ar" aria-hidden="true">▾</span></button>
+    <div id="today" class="today" hidden></div>
   </div>
 </header>
 <main class="month">
@@ -602,7 +604,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const loaded={},loading={};
 S.months.forEach(m=>{loaded[m]=true});
 const now=new Date();
-let vy=now.getFullYear(),vm=now.getMonth(),pop='',lastToday=tk(),pendDel=null,errMsg='',savingOn=false;
+let vy=now.getFullYear(),vm=now.getMonth(),pop='',lastToday=tk(),showToday=false,pendDel=null,errMsg='',savingOn=false;
 const F={edit:null,icon:'circle',color:COLORS[4]};
 const has=(d,id)=>!!(S.checks[d]&&S.checks[d][id]);
 
@@ -673,7 +675,9 @@ function render(){
     const on=has(t,r.id);
     return '<button class="tile'+(on?' on':'')+(tready?'':' ld')+(pop===t+'|'+r.id?' pop':'')+'" style="--c:'+r.color+'" data-act="t" data-d="'+t+'" data-id="'+r.id+'" aria-pressed="'+on+'"'+(tready?'':' disabled')+'>'+icon(r.icon)+'<span class="nm">'+esc(r.name)+'</span></button>';
   }).join(''):'';
-  $('today').hidden=!R.length;
+  $('today').hidden=!R.length||!showToday;
+  $('tbtn').hidden=!R.length;
+  $('tbtn').setAttribute('aria-expanded',showToday);
   $('mlabel').textContent=vy+'년 '+(vm+1)+'월';
   $('nowbtn').hidden=(vy===d.getFullYear()&&vm===d.getMonth());
   const ym=vy+'-'+pad(vm+1),ready=!!loaded[ym];
@@ -681,19 +685,18 @@ function render(){
   const first=new Date(vy,vm,1),off=(first.getDay()+6)%7,dim=new Date(vy,vm+1,0).getDate(),rows=Math.ceil((off+dim)/7);
   const head='<div class="gr hd"><span></span>'+['월','화','수','목','금','토','일'].map(w=>'<span>'+w+'</span>').join('')+'</div>';
   $('cards').innerHTML=R.length?R.map(r=>{
-    let cnt=0,body='';
+    let body='';
     for(let w=0;w<rows;w++){
       body+='<div class="gr"><span class="wk">'+(w+1)+'</span>';
       for(let c=0;c<7;c++){
         const day=w*7+c-off+1;
         if(day<1||day>dim){body+='<span></span>';continue}
         const k=key(vy,vm,day),on=has(k,r.id),fut=k>t;
-        if(on)cnt++;
         body+='<button class="cell'+(on?' on':'')+(k===t?' now':'')+(pop===k+'|'+r.id?' pop':'')+'" data-act="t" data-d="'+k+'" data-id="'+r.id+'"'+(fut||!ready?' disabled':'')+' aria-pressed="'+on+'" aria-label="'+(vm+1)+'월 '+day+'일 '+esc(r.name)+'">'+icon(r.icon)+'</button>';
       }
       body+='</div>';
     }
-    return '<article class="card'+(ready?'':' ld')+'" style="--c:'+r.color+'"><div class="ch"><h3><span class="hl">'+esc(r.name)+'</span></h3><span class="cnt">'+(ready?cnt:'…')+'<small> / '+dim+'일</small></span></div>'+head+body+'</article>';
+    return '<article class="card'+(ready?'':' ld')+'" style="--c:'+r.color+'"><div class="ch"><h3><span class="hl">'+esc(r.name)+'</span></h3></div>'+head+body+'</article>';
   }).join(''):'<div class="empty">루틴이 없어요. 오른쪽 위 설정에서 루틴을 추가해 주세요.</div>';
   pop='';
 }
@@ -731,6 +734,7 @@ document.addEventListener('click',e=>{
   else if(a==='prev'){vm--;if(vm<0){vm=11;vy--}render()}
   else if(a==='next'){vm++;if(vm>11){vm=0;vy++}render()}
   else if(a==='now'){const d=new Date();vy=d.getFullYear();vm=d.getMonth();render()}
+  else if(a==='tt'){showToday=!showToday;render()}
   else if(a==='open')openSheet();
   else if(a==='close')closeSheet();
   else if(a==='dismiss'){errMsg='';renderNudge()}
