@@ -67,3 +67,10 @@ node --test tests/logic.test.js
 - 화면 미리보기: 이 폴더에서 `python3 -m http.server 8765`를 띄우고 `http://localhost:8765/tests/preview.html`을 엽니다. 왼쪽은 앱, 오른쪽은 가짜 시트의 탭 내용입니다.
 
 개발 맥락과 결정 사항은 [CLAUDE.md](CLAUDE.md)에 있습니다.
+
+---
+
+## 화면
+<img width="1084" height="836" alt="스크린샷 2026-12-05 오후 2 20 52" src="https://github.com/user-attachments/assets/86563bd4-be28-4db9-8c20-0d3d142ed0c4" />
+<img width="546" height="822" alt="스크린샷 2026-12-05 오후 2 20 57" src="https://github.com/user-attachments/assets/b99d9404-10cf-4725-aea9-18f1dee4d043" />
+
