@@ -113,11 +113,13 @@ function deleteRoutine(id) {
 }
 
 /** 루틴을 위(delta = -1)나 아래(+1)로 한 칸 옮긴다. 달 탭의 순서도 함께 바뀐다. */
+/** 루틴을 delta칸 옮긴다(음수는 위로). 끌어서 옮기면 여러 칸을 한 번에 옮긴다. */
 function moveRoutine(id, delta) {
+  if (typeof delta !== 'number' || !isFinite(delta) || Math.floor(delta) !== delta) throw new Error('옮길 칸 수가 이상해요.');
   return changeRoutines_(list => {
     const from = list.findIndex(r => r.id === id);
-    const to = from + (delta < 0 ? -1 : 1);
-    if (from < 0 || to < 0 || to >= list.length) return list;
+    const to = Math.max(0, Math.min(list.length - 1, from + delta));
+    if (from < 0 || to === from) return list;
     const moved = list.splice(from, 1)[0];
     list.splice(to, 0, moved);
     return list;
@@ -501,7 +503,11 @@ button:focus-visible,input:focus-visible,.btn:focus-within,a.btn:focus-visible{o
 .panel section{border-top:1px solid var(--rule);padding:14px 0 6px;margin-top:12px}
 .panel h3{margin:0 0 10px;font:700 22px Gaegu,sans-serif}
 .rlist{list-style:none;margin:0;padding:0}
-.rlist li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--rule)}
+.rlist li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--rule);background:var(--bg);transition:transform .15s}
+.rlist li.drag{position:relative;z-index:2;transition:none;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.grip{flex:none;width:32px;height:40px;margin-right:-6px;border:0;border-radius:8px;background:none;color:var(--mute);display:grid;place-items:center;cursor:grab;touch-action:none}
+.grip svg{width:14px;height:22px;fill:currentColor}
+.drag .grip{cursor:grabbing;color:var(--ink)}
 .rlist .ic{width:30px;height:30px}
 .rn{flex:1 1 0;line-height:1.3}
 .ra{display:flex;gap:4px}
@@ -697,16 +703,16 @@ function render(){
 }
 
 function renderSheet(){
-  const R=S.routines;
+  if(drag){drag.dirty=true;return}
+  const R=S.routines,fg=document.activeElement&&document.activeElement.closest('.grip'),fid=fg&&fg.dataset.id;
   $('rlist').innerHTML=R.length?R.map((r,i)=>{
-    let h='<li style="--c:'+r.color+'"><span class="on">'+icon(r.icon)+'</span><span class="rn">'+esc(r.name)+'</span><span class="ra">'+
-      '<button class="sm" data-act="up" data-id="'+r.id+'" aria-label="위로"'+(i?'':' disabled')+'>↑</button>'+
-      '<button class="sm" data-act="down" data-id="'+r.id+'" aria-label="아래로"'+(i<R.length-1?'':' disabled')+'>↓</button>'+
+    let h='<li data-id="'+r.id+'" style="--c:'+r.color+'"><button class="grip" data-id="'+r.id+'" aria-label="'+esc(r.name)+' 순서 바꾸기: 끌거나 위아래 화살표 키">'+GRIP+'</button><span class="on">'+icon(r.icon)+'</span><span class="rn">'+esc(r.name)+'</span><span class="ra">'+
       '<button class="sm" data-act="edit" data-id="'+r.id+'">수정</button>'+
       '<button class="sm dg" data-act="del" data-id="'+r.id+'">삭제</button></span>';
     if(pendDel===r.id)h+='<div class="confirm"><span>"'+esc(r.name)+'"와 체크 기록을 시트에서도 모두 지울까요?</span><button class="sm dg" data-act="delYes" data-id="'+r.id+'">삭제</button><button class="sm" data-act="delNo">취소</button></div>';
     return h+'</li>';
   }).join(''):'<li>아직 루틴이 없어요.</li>';
+  if(fid){const again=$('rlist').querySelector('.grip[data-id="'+fid+'"]');if(again)again.focus()}
   renderPick();
   $('sheetlink').href=S.sheetUrl;
 }
@@ -733,10 +739,6 @@ document.addEventListener('click',e=>{
   else if(a==='open')openSheet();
   else if(a==='close')closeSheet();
   else if(a==='dismiss'){errMsg='';renderNudge()}
-  else if((a==='up'&&i>0)||(a==='down'&&i>=0&&i<R.length-1)){
-    const j=a==='up'?i-1:i+1;[R[j],R[i]]=[R[i],R[j]];
-    render();renderSheet();run('moveRoutine',[id,a==='up'?-1:1],setRoutines);
-  }
   else if(a==='del'){pendDel=id;renderSheet()}
   else if(a==='delNo'){pendDel=null;renderSheet()}
   else if(a==='delYes'&&i>=0){
@@ -770,6 +772,51 @@ $('rform').addEventListener('submit',e=>{
   resetForm();render();renderSheet();
   $('fmsg').textContent=was?'수정했어요.':'"'+name+'"을(를) 추가했어요.';
   run('saveRoutine',[{id:r.id,name:r.name,icon:r.icon,color:r.color}],setRoutines);
+});
+// ---------- 설정: 루틴 순서를 끌어서 바꾸기 ----------
+// 손잡이(⋮⋮)를 누른 채 위아래로 끌면 다른 줄이 비켜 주고, 놓으면 그 자리로 옮겨 시트에 저장한다.
+const GRIP='<svg viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="11" r="1.8"/><circle cx="10" cy="11" r="1.8"/><circle cx="4" cy="18" r="1.8"/><circle cx="10" cy="18" r="1.8"/></svg>';
+let drag=null;
+function moveTo(id,from,to){
+  if(to===from)return;
+  const R=S.routines;R.splice(to,0,R.splice(from,1)[0]);
+  render();renderSheet();run('moveRoutine',[id,to-from],setRoutines);
+}
+$('rlist').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.grip');
+  if(!g||drag||e.button>0)return;
+  e.preventDefault();
+  const items=[...$('rlist').children],li=g.closest('li'),from=items.indexOf(li);
+  g.setPointerCapture(e.pointerId);
+  drag={g,li,id:g.dataset.id,items,from,to:from,y0:e.clientY,rects:items.map(x=>x.getBoundingClientRect()),dirty:false};
+  li.classList.add('drag');
+});
+$('rlist').addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const {li,items,rects,from}=drag,dy=e.clientY-drag.y0,mid=rects[from].top+rects[from].height/2+dy,hgt=rects[from].height;
+  let to=from;
+  for(let k=from+1;k<items.length;k++)if(mid>rects[k].top+rects[k].height/2)to=k;
+  for(let k=from-1;k>=0;k--)if(mid<rects[k].top+rects[k].height/2)to=k;
+  drag.to=to;
+  li.style.transform='translateY('+dy+'px)';
+  items.forEach((x,k)=>{if(x!==li)x.style.transform=(k>from&&k<=to)?'translateY(-'+hgt+'px)':(k<from&&k>=to)?'translateY('+hgt+'px)':''});
+});
+function endDrag(){
+  if(!drag)return;
+  const {li,items,id,from,to}=drag;
+  items.forEach(x=>{x.style.transform=''});li.classList.remove('drag');
+  drag=null;
+  if(to!==from)moveTo(id,from,to);else renderSheet();
+}
+$('rlist').addEventListener('pointerup',endDrag);
+$('rlist').addEventListener('pointercancel',endDrag);
+$('rlist').addEventListener('keydown',e=>{
+  const g=e.target.closest('.grip');
+  if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+  e.preventDefault();
+  const id=g.dataset.id,from=S.routines.findIndex(r=>r.id===id),to=from+(e.key==='ArrowUp'?-1:1);
+  if(from<0||to<0||to>=S.routines.length)return;
+  moveTo(id,from,to);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
 const tick=()=>{if(tk()!==lastToday){const d=new Date();vy=d.getFullYear();vm=d.getMonth();render()}};

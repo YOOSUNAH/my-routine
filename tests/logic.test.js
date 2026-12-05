@@ -124,6 +124,13 @@ test('루틴 추가, 순서 바꾸기, 삭제가 루틴 탭과 달 탭에 반영
   assert.deepEqual(plain(gs.getState([]).routines.map(r => r.id)), ['r1', 'r3', 'r2', 'r4', 'rnew']);
   assert.equal(tab('2026-12').cell('J10'), 'r3');
 
+  // 끌어서 여러 칸을 한 번에 옮긴다. 범위를 넘으면 맨 위/맨 아래에서 멈춘다.
+  gs.moveRoutine('rnew', -3);
+  assert.deepEqual(plain(gs.getState([]).routines.map(r => r.id)), ['r1', 'rnew', 'r3', 'r2', 'r4']);
+  gs.moveRoutine('rnew', 9);
+  assert.deepEqual(plain(gs.getState([]).routines.map(r => r.id)), ['r1', 'r3', 'r2', 'r4', 'rnew']);
+  assert.throws(() => gs.moveRoutine('r1', 1.5), /옮길 칸 수/);
+
   gs.deleteRoutine('r1');
   const state = plain(gs.getState(['2026-12']));
   assert.deepEqual(state.routines.map(r => r.id), ['r3', 'r2', 'r4', 'rnew']);
