@@ -271,27 +271,24 @@ function readMonth_(sheet, ym, routines, into) {
   return into;
 }
 
-/** 한 달을 탭 하나에 통째로 다시 쓴다. 체크한 칸은 O와 루틴 색, 지났는데 안 한 날은 X. */
+/** 한 달을 탭 하나에 통째로 다시 쓴다. 체크한 날은 O, 지났는데 안 한 날은 X, 오늘과 미래는 빈칸. 칸 색은 넣지 않는다. */
 function writeMonth_(ss, ym, routines, checks, today) {
   const info = monthInfo_(ym);
-  const rows = [], colors = [], heads = [];
+  const rows = [], heads = [];
   const top = blank_('');
   top[0] = info.month + '월';
   rows.push(top);
-  colors.push(blank_(null));
 
   routines.forEach(routine => {
     rows.push(blank_(''));
-    colors.push(blank_(null));
     const head = blank_('');
     head[1] = safeCell_(routine.name);
     DAY_HEADERS.forEach((label, c) => { head[2 + c] = label; });
     head[ID_COLUMN] = routine.id;
     heads.push(rows.length + 1);
     rows.push(head);
-    colors.push(blank_(null));
     for (let w = 0; w < info.weeks; w++) {
-      const row = blank_(''), bg = blank_(null);
+      const row = blank_('');
       row[1] = w + 1;
       for (let c = 0; c < 7; c++) {
         const day = w * 7 + c - info.off + 1;
@@ -299,19 +296,17 @@ function writeMonth_(ss, ym, routines, checks, today) {
         const date = ym + '-' + pad_(day);
         if (checks[date] && checks[date][routine.id]) {
           row[2 + c] = 'O';
-          bg[2 + c] = routine.color;
-        } else if (date < today && (!routine.added || date >= routine.added)) {
+        } else if (date < today) {
           row[2 + c] = 'X';
         }
       }
       rows.push(row);
-      colors.push(bg);
     }
   });
 
   const sheet = ss.getSheetByName(ym) || ss.insertSheet(ym, monthIndex_(ss, ym));
   sheet.clear();
-  sheet.getRange(1, 1, rows.length, WIDTH).setValues(rows).setBackgrounds(colors);
+  sheet.getRange(1, 1, rows.length, WIDTH).setValues(rows);
   sheet.getRange(1, 3, rows.length, 7).setHorizontalAlignment('center');
   sheet.getRange(1, ID_COLUMN + 1, rows.length, 1).setFontColor('#bbbbbb');
   sheet.getRange(1, 1).setFontWeight('bold');

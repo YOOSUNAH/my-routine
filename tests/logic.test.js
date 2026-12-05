@@ -54,7 +54,7 @@ test('시트에 붙은 스크립트는 그 시트에 저장하고, 루틴 탭을
   assert.equal(env.props.SHEET_ID, undefined);
 });
 
-test('체크하면 그 달 탭에 O와 루틴 색이 적힌다', () => {
+test('체크하면 그 달 탭에 O가 적히고, 칸 색은 넣지 않는다', () => {
   const { gs, tab } = load();
   gs.setCheck('2026-12-01', 'r1', true);
   gs.setCheck('2026-12-05', 'r1', true);
@@ -65,21 +65,19 @@ test('체크하면 그 달 탭에 O와 루틴 색이 적힌다', () => {
   assert.equal(sheet.cell('C4'), ''); // 11월 30일 자리
   assert.equal(sheet.cell('D4'), 'O'); // 12월 1일(화)
   assert.equal(sheet.cell('H4'), 'O'); // 12월 5일(토) = 오늘
-  assert.equal(sheet.cell('E4'), ''); // 루틴을 추가한 날(12/5) 전이라 X를 적지 않는다
+  assert.equal(sheet.cell('E4'), 'X'); // 12월 2일: 지났는데 안 함
   assert.equal(sheet.cell('I4'), ''); // 12월 6일은 아직 안 옴
-  assert.equal(sheet.getRange('D4').getBackgrounds()[0][0], '#f2d43a');
+  assert.equal(sheet.getRange('D4').getBackgrounds()[0][0], null);
   assert.equal(sheet.cell('B8'), 5);
   assert.deepEqual(sheet.getRange('B10:C10').getValues()[0], ['성경통독 & 감사일기', 'M']);
 
   gs.setCheck('2026-12-01', 'r1', false);
-  assert.equal(tab('2026-12').cell('D4'), '');
+  assert.equal(tab('2026-12').cell('D4'), 'X'); // 체크를 풀면 지난 날이라 X
   assert.deepEqual(plain(gs.getState(['2026-12']).checks), { '2026-12-05': { r1: true } });
 });
 
-test('지났는데 체크 안 한 날은 X, 오늘과 미래는 빈칸', () => {
+test('지났는데 체크 안 한 날은 X, 오늘과 미래는 빈칸 (루틴을 추가한 날과 상관없이)', () => {
   const { gs, tab } = load();
-  gs.getState([]);
-  tab('루틴').cell('D2', '2026-12-01'); // 아침예배 듣기를 12/1에 시작한 것으로
   gs.setCheck('2026-12-02', 'r1', true);
   const sheet = tab('2026-12');
   assert.deepEqual(sheet.getRange('C4:I4').getValues()[0], ['', 'X', 'O', 'X', 'X', '', '']);
