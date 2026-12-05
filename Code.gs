@@ -464,6 +464,7 @@ h1{font:700 40px/1.05 Gaegu,"Gowun Dodum",sans-serif;margin:0;letter-spacing:-.0
 .tile{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font-size:14px;white-space:nowrap;transition:box-shadow .2s}
 .tile .ic{flex:none;width:20px;height:20px}
 .tile.on{box-shadow:inset 0 -4px 0 var(--c)}
+@media (max-width:639px){.today{flex-direction:column;gap:6px}.tile{width:100%}}
 .ld{opacity:.35}
 .ic{display:block;overflow:visible}
 .ic .s{fill:transparent;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;transition:fill .2s}
